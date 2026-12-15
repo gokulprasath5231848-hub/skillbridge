@@ -1,0 +1,27 @@
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+# Optional same-origin API proxy to Render backend (replace with your Render service URL)
+# Keeping /api/* on the Netlify origin allows SameSite=Lax HttpOnly session cookies.
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://cit-skillbridge-api.onrender.com/api/:splat"
+#   status = 200
+#   force = true
+
+# SPA client-side routing fallback
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.onrender.com; frame-ancestors 'none'; base-uri 'self';"

@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: cit-skillbridge-api
+    runtime: python
+    rootDir: backend
+    plan: starter
+    buildCommand: pip install --upgrade pip && pip install .
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DATABASE_URL
+        sync: false # Set to Neon pooled connection string (?sslmode=require)
+      - key: MIGRATION_DATABASE_URL
+        sync: false # Set to Neon direct (unpooled) connection string for Alembic
+      - key: SESSION_SECRET_KEY
+        generateValue: true
+      - key: CSRF_SECRET_KEY
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false # Set to exact Netlify URL, e.g. https://cit-skillbridge.netlify.app
+      - key: CODEFORCES_API_BASE_URL
+        value: https://codeforces.com/api
+
+  - type: worker
+    name: cit-skillbridge-worker
+    runtime: python
+    rootDir: backend
+    plan: starter
+    buildCommand: pip install --upgrade pip && pip install .
+    startCommand: python -m app.workers.runner
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DATABASE_URL
+        sync: false # Set to Neon pooled connection string (?sslmode=require)
+      - key: CODEFORCES_API_BASE_URL
+        value: https://codeforces.com/api
